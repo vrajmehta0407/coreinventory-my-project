@@ -1,0 +1,44 @@
+service: coreinventory-backend
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  memorySize: 512
+  timeout: 10
+  environment:
+    NODE_ENV: production
+    JWT_SECRET: super_secret_jwt_key_change_me_in_production
+    JWT_REFRESH_SECRET: super_secret_refresh_key_change_me_in_production
+    # Allowing all cross-origins for Serverless testing since API Gateway URL is dynamic
+    CLIENT_URL: '*'
+    GMAIL_USER: vrajmehta0407@gmail.com
+    GMAIL_APP_PASSWORD: kakefmwcfzlrutcd
+    FROM_EMAIL: "CoreInventory App <vrajmehta0407@gmail.com>"
+    # AI service integration
+    AI_SERVICE_URL: http://127.0.0.1:8000
+    AI_INTERNAL_KEY: coreinventory-ai-secret-key
+
+functions:
+  api:
+    handler: server.handler
+    events:
+      - httpApi:
+          path: '*'
+          method: '*'
+      - httpApi:
+          path: '/{proxy+}'
+          method: '*'
+
+package:
+  patterns:
+    - 'server.js'
+    - 'controllers/**'
+    - 'db/**'
+    - 'routes/**'
+    - 'middleware/**'
+    - 'utils/**'
+    - 'package.json'
+    - 'node_modules/**'
+    - '!node_modules/better-sqlite3/deps/**'
+    - '!node_modules/better-sqlite3/build/Release/obj/**'
